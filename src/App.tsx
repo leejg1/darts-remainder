@@ -1,6 +1,26 @@
 import { useState, useEffect } from "react";
 import "./App.css";
-import data from "./checkouts-data";
+import data, { type TargetData } from "./checkouts-data";
+
+const dummyData: TargetData = {
+  target: 110,
+  twoDarts: [
+    {
+      checkout: ["T20", "Bull"],
+      note: "",
+    },
+  ],
+  threeDarts: [
+    {
+      checkout: ["T20", "10", "D20"],
+      note: "If Single 20 is hit → Go T18 then D18",
+    },
+    {
+      checkout: ["T20", "18", "D16"],
+      note: "If Single 20 is hit → Go T18 then D18",
+    },
+  ],
+};
 
 const SpecialKey = {
   Clear: "Clr",
@@ -40,19 +60,23 @@ function App() {
     const targetAsNumber = Number(target);
 
     if (targetAsNumber === 0) {
-      setCheckouts([
-        ["T40", "T40", "D50"],
-        ["T40", "T40", "D50"],
-      ]);
+      setCheckouts(data[0]);
     }
 
-    if (targetAsNumber === 1 || targetAsNumber > 501) {
-      setCheckouts([["Unable to calculate"]]);
+    if (targetAsNumber === 1 || targetAsNumber > 170) {
+      setCheckouts(null);
       return;
     }
 
-    if (targetAsNumber > 1 && targetAsNumber <= 501) {
-      const filteredCheckouts = data.filter((d) => d.target === targetAsNumber);
+    if (targetAsNumber > 1 && targetAsNumber <= 170) {
+      const filteredCheckout = data.find(
+        (d) =>
+          d.target === targetAsNumber &&
+          !(
+            (dartAmount === 2 && d.twoDarts.length === 0) ||
+            (dartAmount === 3 && d.threeDarts.length === 0)
+          ),
+      );
 
       // {
       //     target: 80,
@@ -64,9 +88,8 @@ function App() {
       //       { checkout: ["T20", "D10"], note: "If Single 20 is hit → Go 20 then D20"},
       //     ],
       //   },
-
-      console.log(filteredCheckouts);
-      setCheckouts([[target]]);
+      setCheckouts(filteredCheckout as TargetData);
+      console.log("here:", filteredCheckout);
     }
   }
 
@@ -89,7 +112,7 @@ function App() {
 
   const [dartAmount, setDartAmount] = useState(3);
   const [target, setTarget] = useState("0");
-  const [checkouts, setCheckouts] = useState([[""], [""]]);
+  const [checkouts, setCheckouts] = useState<TargetData | null>(null);
   useEffect(() => {
     //Runs on the first render
     //And any time any dependency value changes
@@ -124,15 +147,32 @@ function App() {
             <div className="target-number">{target}</div>
           </div>
           <div className="checkout-text-container">
-            {checkouts.map((checkout, checkoutIndex) => (
-              <p key={checkoutIndex} className="checkout-line">
-                {checkout.map((dart, dartIndex) => (
-                  <span key={dartIndex} className="checkout-individual-score">
-                    {dart}
-                  </span>
-                ))}
+            {checkouts ? (
+              checkouts[dartAmount === 3 ? "threeDarts" : "twoDarts"].length >
+              0 ? (
+                checkouts[dartAmount === 3 ? "threeDarts" : "twoDarts"].map(
+                  (checkout, checkoutIndex) => (
+                    <p key={checkoutIndex} className="checkout-line">
+                      {checkout.checkout.map((dart, dartIndex) => (
+                        <span
+                          key={dartIndex}
+                          className="checkout-individual-score"
+                        >
+                          {dart}
+                        </span>
+                      ))}
+                    </p>
+                  ),
+                )
+              ) : (
+                //both arrays are empty, so it must be zero
+                <p></p>
+              )
+            ) : (
+              <p className="checkout-line invalid">
+                Not possible to checkout with {dartAmount} darts
               </p>
-            ))}
+            )}
           </div>
 
           <div className="number-button-grid">

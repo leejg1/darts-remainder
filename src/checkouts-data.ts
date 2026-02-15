@@ -12,6 +12,11 @@ export interface TargetData {
 
 const data: TargetData[] = [
   {
+    target: 0,
+    twoDarts: [],
+    threeDarts: [],
+  },
+  {
     target: 2,
     twoDarts: [{ checkout: ["D1"] }],
     threeDarts: [{ checkout: ["D1"] }],
@@ -1400,12 +1405,12 @@ const data: TargetData[] = [
     twoDarts: [],
     threeDarts: [
       {
-        checkout: ["T20", "T16", "D12"],
-        note: "",
-      },
-      {
         checkout: ["Bull", "Bull", "D16"],
         note: "If 25 is hit → Go T19 then Bull",
+      },
+      {
+        checkout: ["T20", "T16", "D12"],
+        note: "",
       },
     ],
   },
