@@ -229,7 +229,7 @@ const data: TargetData[] = [
   {
     target: 44,
     twoDarts: [{ checkout: ["4", "D20"] }, { checkout: ["12", "D16"] }],
-    threeDarts: [],
+    threeDarts: [{ checkout: ["4", "D20"] }, { checkout: ["12", "D16"] }],
   },
   {
     target: 45,

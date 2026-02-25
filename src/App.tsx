@@ -2,26 +2,6 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import data, { type TargetData } from "./checkouts-data";
 
-const dummyData: TargetData = {
-  target: 110,
-  twoDarts: [
-    {
-      checkout: ["T20", "Bull"],
-      note: "",
-    },
-  ],
-  threeDarts: [
-    {
-      checkout: ["T20", "10", "D20"],
-      note: "If Single 20 is hit → Go T18 then D18",
-    },
-    {
-      checkout: ["T20", "18", "D16"],
-      note: "If Single 20 is hit → Go T18 then D18",
-    },
-  ],
-};
-
 const SpecialKey = {
   Clear: "Clr",
   Backspace: "←",
@@ -31,6 +11,14 @@ type SpecialKey = (typeof SpecialKey)[keyof typeof SpecialKey];
 type Key = number | SpecialKey;
 
 function App() {
+  function colorSetter(dart: string) {
+    if (dart[0] === "D" || dart[0] === "T") {
+      dart = dart.substring(1);
+    }
+
+    return greenNumbers.includes(dart);
+  }
+
   function appendNumber(value: number) {
     setTarget((prevVal) => {
       if (prevVal == "0" && value == 0) {
@@ -107,6 +95,10 @@ function App() {
     setDartAmount((prevVal) => (prevVal === 3 ? 2 : 3));
   }
 
+  //prettier-ignore
+  const greenNumbers: string[] = ["1", "4", "5", "6", "9", "11", "15", "16", "17", "19", "25"];
+  // const redNumbers: string[] = ["2", "3", "7", "8", "10", "12", "13", "14", "18", "20"]
+
   // prettier-ignore
   const keys: Key[] = [1, 2, 3, 4, 5, SpecialKey.Backspace, 6, 7, 8, 9, 0, SpecialKey.Clear];
 
@@ -155,6 +147,8 @@ function App() {
                     <p key={checkoutIndex} className="checkout-line">
                       {checkout.checkout.map((dart, dartIndex) => (
                         <span
+                          //prettier-ignore
+                          style={{ color: colorSetter(dart) ? "#1b8703" : "red"}}
                           key={dartIndex}
                           className="checkout-individual-score"
                         >
